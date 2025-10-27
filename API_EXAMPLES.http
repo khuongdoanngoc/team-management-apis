@@ -1,0 +1,294 @@
+### Team Management API - Test Examples
+### Sử dụng với VS Code REST Client Extension hoặc copy-paste vào terminal
+
+### Variables
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+###############################################
+# TASKS APIs
+###############################################
+
+### 1. Get all tasks (default pagination)
+GET {{baseUrl}}/api/tasks
+
+### 2. Get tasks with pagination
+GET {{baseUrl}}/api/tasks?page=1&limit=5
+
+### 3. Get tasks - filter by status
+GET {{baseUrl}}/api/tasks?status=In Progress
+
+### 4. Get tasks - filter by type
+GET {{baseUrl}}/api/tasks?type=development
+
+### 5. Get tasks - filter by assignee
+GET {{baseUrl}}/api/tasks?assigneeId=1
+
+### 6. Get tasks - search by name
+GET {{baseUrl}}/api/tasks?search=dashboard
+
+### 7. Get tasks - complex filtering
+GET {{baseUrl}}/api/tasks?page=1&limit=10&status=In Progress&sortBy=dueDate&order=ASC
+
+### 8. Get tasks - sort by name ascending
+GET {{baseUrl}}/api/tasks?sortBy=name&order=ASC
+
+### 9. Get task by ID
+GET {{baseUrl}}/api/tasks/1
+
+### 10. Get task statistics
+GET {{baseUrl}}/api/tasks/stats
+
+### 11. Create new task
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "name": "Implement login page",
+  "type": "development",
+  "status": "Pending",
+  "dueDate": "2025-12-15",
+  "assigneeId": 1
+}
+
+### 12. Create task without optional fields
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "name": "Review code",
+  "type": "document"
+}
+
+### 13. Update task
+PUT {{baseUrl}}/api/tasks/1
+Content-Type: {{contentType}}
+
+{
+  "name": "Write dashboard requirement - Updated",
+  "type": "document",
+  "status": "Completed",
+  "dueDate": "2025-11-18",
+  "assigneeId": 1
+}
+
+### 14. Update task status only (need all required fields)
+PUT {{baseUrl}}/api/tasks/1
+Content-Type: {{contentType}}
+
+{
+  "name": "Write dashboard requirement",
+  "type": "document",
+  "status": "In Progress",
+  "dueDate": "2025-11-18",
+  "assigneeId": 1
+}
+
+### 15. Delete task
+DELETE {{baseUrl}}/api/tasks/7
+
+
+###############################################
+# MEMBERS APIs
+###############################################
+
+### 16. Get all members (default pagination)
+GET {{baseUrl}}/api/members
+
+### 17. Get members with pagination
+GET {{baseUrl}}/api/members?page=1&limit=5
+
+### 18. Get members - filter by role
+GET {{baseUrl}}/api/members?role=Developer
+
+### 19. Get members - search by name
+GET {{baseUrl}}/api/members?search=john
+
+### 20. Get members - search by email
+GET {{baseUrl}}/api/members?search=@example.com
+
+### 21. Get members - sort by name
+GET {{baseUrl}}/api/members?sortBy=name&order=ASC
+
+### 22. Get member by ID
+GET {{baseUrl}}/api/members/1
+
+### 23. Get member's tasks
+GET {{baseUrl}}/api/members/1/tasks
+
+### 24. Create new member
+POST {{baseUrl}}/api/members
+Content-Type: {{contentType}}
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "avatar": "https://i.pravatar.cc/150?img=20",
+  "role": "QA Engineer"
+}
+
+### 25. Create member with minimal data
+POST {{baseUrl}}/api/members
+Content-Type: {{contentType}}
+
+{
+  "name": "Bob Williams",
+  "email": "bob.williams@example.com"
+}
+
+### 26. Update member
+PUT {{baseUrl}}/api/members/1
+Content-Type: {{contentType}}
+
+{
+  "name": "Leslie Alexander",
+  "email": "leslie.alexander@example.com",
+  "avatar": "https://i.pravatar.cc/150?img=1",
+  "role": "Senior Frontend Developer"
+}
+
+### 27. Delete member (will fail if has tasks)
+DELETE {{baseUrl}}/api/members/10
+
+
+###############################################
+# GENERAL APIs
+###############################################
+
+### 28. Get API info
+GET {{baseUrl}}/
+
+### 29. Test 404 error
+GET {{baseUrl}}/api/nonexistent
+
+
+###############################################
+# TESTING SCENARIOS
+###############################################
+
+### Scenario 1: Create member, create task, assign to member
+# Step 1: Create member
+POST {{baseUrl}}/api/members
+Content-Type: {{contentType}}
+
+{
+  "name": "Test User",
+  "email": "test.user@example.com",
+  "role": "Developer"
+}
+
+# Step 2: Note the ID from response, then create task
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "name": "Test Task for New User",
+  "type": "development",
+  "status": "Pending",
+  "dueDate": "2025-12-31",
+  "assigneeId": 7
+}
+
+# Step 3: Get member's tasks to verify
+GET {{baseUrl}}/api/members/7/tasks
+
+
+### Scenario 2: Update task status workflow
+# Step 1: Create task in Pending status
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "name": "Workflow Test Task",
+  "type": "development",
+  "status": "Pending",
+  "assigneeId": 1
+}
+
+# Step 2: Update to In Progress (use ID from response)
+PUT {{baseUrl}}/api/tasks/8
+Content-Type: {{contentType}}
+
+{
+  "name": "Workflow Test Task",
+  "type": "development",
+  "status": "In Progress",
+  "assigneeId": 1
+}
+
+# Step 3: Update to Completed
+PUT {{baseUrl}}/api/tasks/8
+Content-Type: {{contentType}}
+
+{
+  "name": "Workflow Test Task",
+  "type": "development",
+  "status": "Completed",
+  "assigneeId": 1
+}
+
+
+### Scenario 3: Test pagination
+# Get page 1
+GET {{baseUrl}}/api/tasks?page=1&limit=2
+
+# Get page 2
+GET {{baseUrl}}/api/tasks?page=2&limit=2
+
+# Get page 3
+GET {{baseUrl}}/api/tasks?page=3&limit=2
+
+
+### Scenario 4: Combined filters
+# Get all "In Progress" development tasks, sorted by dueDate
+GET {{baseUrl}}/api/tasks?status=In Progress&type=development&sortBy=dueDate&order=ASC
+
+# Get all tasks assigned to member 1, pending status
+GET {{baseUrl}}/api/tasks?assigneeId=1&status=Pending
+
+# Search for "dashboard" tasks that are completed
+GET {{baseUrl}}/api/tasks?search=dashboard&status=Completed
+
+
+###############################################
+# ERROR TESTING
+###############################################
+
+### Error 1: Get non-existent task
+GET {{baseUrl}}/api/tasks/99999
+
+### Error 2: Get non-existent member
+GET {{baseUrl}}/api/members/99999
+
+### Error 3: Create member with duplicate email (run twice)
+POST {{baseUrl}}/api/members
+Content-Type: {{contentType}}
+
+{
+  "name": "Duplicate Test",
+  "email": "leslie@example.com"
+}
+
+### Error 4: Create task with invalid type (will succeed but not validated yet)
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "name": "Invalid Type Task",
+  "type": "invalid_type",
+  "status": "Pending"
+}
+
+### Error 5: Update non-existent task
+PUT {{baseUrl}}/api/tasks/99999
+Content-Type: {{contentType}}
+
+{
+  "name": "Non-existent Task",
+  "type": "development",
+  "status": "Pending"
+}
+
+### Error 6: Delete member with assigned tasks
+DELETE {{baseUrl}}/api/members/1
+

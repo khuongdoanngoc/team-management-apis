@@ -25,7 +25,25 @@ npm start
 
 Server sẽ chạy tại: `http://localhost:3000`
 
-## 📚 API Endpoints
+## 📚 API Documentation
+
+**📖 Xem full API documentation tại:** [API_DOCS.md](./API_DOCS.md)
+
+Document bao gồm:
+- ✅ Tất cả endpoints với request/response format chi tiết
+- ✅ Query parameters, path parameters, request body schemas
+- ✅ Success & error response examples
+- ✅ Pagination & filtering guides
+- ✅ Data type definitions (TypeScript style)
+- ✅ cURL examples
+- ✅ Common errors và troubleshooting
+
+**🧪 Test APIs:** Sử dụng file [API_EXAMPLES.http](./API_EXAMPLES.http)
+- Mở với VS Code REST Client extension
+- Hoặc copy-paste examples vào Postman/Insomnia
+- Bao gồm 29+ test cases và scenarios
+
+## 📚 API Endpoints (Quick Reference)
 
 ### Tasks
 
@@ -220,7 +238,10 @@ team-management-apis/
 │   └── pagination.js       # Utility pagination & filtering
 ├── .env                    # Biến môi trường
 ├── .gitignore
+├── API_DOCS.md             # 📚 Full API Documentation
+├── API_EXAMPLES.http       # 🧪 Test examples (REST Client)
 ├── docker-compose.yml      # Config MSSQL
+├── dumb.sql                # Sample data SQL
 ├── index.js                # Entry point
 ├── package.json
 └── README.md
